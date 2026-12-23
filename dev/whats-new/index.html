@@ -2053,6 +2053,11 @@ system's own verification, and the system update covers it. The <code>webpki-roo
 an archive. zstd-safe 8.2.0 no longer exposes uninitialised memory when a legacy frame fails part way
 (RUSTSEC-2026-0403); zstd 0.14.3, zstd-sys 2.1.2 and ctutils 0.4.6 fix the rest of the batch (RUSTSEC-2026-0391,
 RUSTSEC-2026-0398, RUSTSEC-2026-0410, RUSTSEC-2026-0385), none of which pixi-sbom's own use reaches.</p>
+<p><strong>Deeply nested JSON no longer crashes a run.</strong> pixi-sbom parses SBOMs (<code>--from-sbom</code>), VEX documents (<code>--vex-in</code>),
+<code>package-lock.json</code> and the SBOMs embedded in packages with serde_json. serde_json 1.0.157 stops a crafted document from
+overflowing the stack while it is parsed (RUSTSEC-2026-0650) and fixes two lesser bugs (RUSTSEC-2026-0649,
+RUSTSEC-2026-0659). url 2.5.9 fixes a stack overflow in <code>Url::origin()</code> (RUSTSEC-2026-0592), which pixi-sbom never
+calls.</p>
 <p><strong><code>--primary-purl pypi</code> names a conda package after its PyPI project.</strong> Grype matches a Python package by name, not
 purl, so <code>nbconvert-core</code> with purl <code>pkg:pypi/nbconvert</code> never met nbconvert's advisories, and neither did
 <code>brotli-python</code>, <code>matplotlib-base</code> or <code>pytorch</code>. With <code>--primary-purl pypi</code> they are now named <code>nbconvert</code>, <code>brotli</code>,
