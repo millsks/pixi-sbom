@@ -223,12 +223,15 @@ jobs:
           shared-key: debug
           save-if: false
 
-      # pixi.toml's version follows the crate's.
+      # pixi.toml's version follows the crate's, in conda form: pixi rejects a '-' in a workspace version, so
+      # 1.2.3-rc.1 is written 1.2.3rc1 there.
       - name: Bump the version in Cargo.toml, Cargo.lock and pixi.toml
         if: steps.should_skip.outputs.skip != 'true'
         run: |
           set -euo pipefail
-          sed -i -E "0,/^version = /s/^version = \"[^\"]+\"/version = \"${{ env.NEW_TAG }}\"/" Cargo.toml pixi.toml
+          pixi_version=$(sed -E 's/-([a-z]+)\.?/\1/' <<< "${{ env.NEW_TAG }}")
+          sed -i -E "0,/^version = /s/^version = \"[^\"]+\"/version = \"${{ env.NEW_TAG }}\"/" Cargo.toml
+          sed -i -E "0,/^version = /s/^version = \"[^\"]+\"/version = \"${pixi_version}\"/" pixi.toml
           pixi run cargo update --workspace
           git diff --stat
 
