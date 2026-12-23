@@ -1,4 +1,4 @@
-Project memory for aesir-oss/pixi-sbom. Committed and public: nothing private or employer-related belongs here.
+Project memory for millsks/pixi-sbom (aesir-oss/pixi-sbom until it moved back). Committed and public: nothing private or employer-related belongs here.
 Issue and PR numbers from before 2026-10-11 refer to millsks/pixi-sbom, and from then until the split to
 aesir-oss/pixi-ext-contrib.
 

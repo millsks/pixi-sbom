@@ -25,6 +25,14 @@ Since 1.0, pixi-sbom has:
 
 ## Unreleased
 
+**pixi-sbom lives at [millsks/pixi-sbom](https://github.com/millsks/pixi-sbom) again,** with its documentation at
+[millsks.github.io/pixi-sbom](https://millsks.github.io/pixi-sbom/). GitHub redirects the old `aesir-oss/pixi-sbom`
+links, but not the old documentation site. Use `uses: millsks/pixi-sbom-action@v1` and
+`repo: https://github.com/millsks/pixi-sbom-pre-commit`. The deprecated `uses: millsks/pixi-sbom@v1`, which has warned
+since 1.11.1, no longer resolves: switch it to `uses: millsks/pixi-sbom-action@v1`, with the same inputs. Releases
+1.13.2 to 1.15.1-rc.1 were signed as `aesir-oss/pixi-sbom`: verify them offline against their `.sigstore.json` bundle
+with `--repo aesir-oss/pixi-sbom` ([installation](installation.md#the-strict-form)).
+
 **The GitHub Action installs on Windows runners again.** GitHub's Windows images from 2026-12-14 no longer have
 `unzip` in Git Bash, so the action failed with `unzip: command not found` before writing anything. It now unpacks the
 release zip with PowerShell when `unzip` is missing.
