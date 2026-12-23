@@ -25,6 +25,9 @@ ignore = [
   # unsafe-libyaml is unmaintained (archived 2024-03-25), not vulnerable. pixi-sbom reads YAML with serde-saphyr;
   # it still comes in through serde_yaml in rattler_conda_types and rattler_lock, which #21 tracks upstream.
   { id = "RUSTSEC-2024-0449", reason = "unmaintained, via serde_yaml in rattler; tracked in #21" },
+  # chrono is unmaintained (RUSTSEC-2026-0543), not vulnerable, with no fixed release. pixi-sbom uses it directly for
+  # timestamps; #75 tracks moving to a maintained crate.
+  { id = "RUSTSEC-2026-0543", reason = "unmaintained, direct dependency; tracked in #75" },
 ]
 
 [licenses]
