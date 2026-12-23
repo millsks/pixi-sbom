@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import subprocess
 import tempfile
 import threading
@@ -142,6 +143,41 @@ class ActionVersionTest(unittest.TestCase):
         self.assertEqual(self.version(RELEASES_API=api), "1.4.0")
         self.assertEqual(self.version(RELEASES_API=api, ACTION_REF="pixi-sbom-v1"), "1.4.0")
         self.assertEqual(len(seen), 4, seen)
+
+
+class ActionExtractTest(unittest.TestCase):
+    """The install step's unpacking, run with stub tools on PATH."""
+
+    def setUp(self) -> None:
+        text = (SCRIPT.parent / "action.yml").read_text()
+        start = text.index('        if [ "$EXT" != zip ]; then')
+        end = text.index("        fi\n", start) + len("        fi\n")
+        self.block = "\n".join(line[8:] for line in text[start:end].splitlines())
+        self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp)
+        self.bin = self.tmp / "bin"
+        self.bin.mkdir()
+
+    def stub(self, tool: str) -> None:
+        path = self.bin / tool
+        path.write_text(f'#!/bin/bash\necho "{tool} $*" >> "{self.tmp}/calls"\n')
+        path.chmod(0o755)
+
+    def extract(self) -> str:
+        env = {"PATH": str(self.bin), "EXT": "zip", "name": "pixi-sbom-v1.0.0-win-64"}
+        subprocess.run(["/bin/bash", "-c", self.block], env=env, cwd=self.tmp, check=True)
+        return (self.tmp / "calls").read_text()
+
+    def test_zip_uses_unzip_when_present(self) -> None:
+        self.stub("unzip")
+        self.stub("powershell")
+        self.assertEqual(self.extract(), "unzip -q -o pixi-sbom-v1.0.0-win-64.zip\n")
+
+    def test_zip_falls_back_to_powershell_without_unzip(self) -> None:
+        self.stub("powershell")
+        calls = self.extract()
+        self.assertTrue(calls.startswith("powershell "), calls)
+        self.assertIn("Expand-Archive -Force -LiteralPath 'pixi-sbom-v1.0.0-win-64.zip' -DestinationPath .", calls)
 
 
 if __name__ == "__main__":

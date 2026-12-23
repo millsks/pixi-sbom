@@ -29,9 +29,13 @@ Since 1.0, pixi-sbom has:
 [millsks.github.io/pixi-sbom](https://millsks.github.io/pixi-sbom/). GitHub redirects the old `aesir-oss/pixi-sbom`
 links, but not the old documentation site. Use `uses: millsks/pixi-sbom-action@v1` and
 `repo: https://github.com/millsks/pixi-sbom-pre-commit`. The deprecated `uses: millsks/pixi-sbom@v1`, which has warned
-since 1.11.1, no longer resolves: switch it to `uses: millsks/pixi-sbom-action@v1`, with the same inputs. Releases 1.13.2 to 1.15.1-rc.1 were signed as
-`aesir-oss/pixi-sbom`: verify them offline against their `.sigstore.json` bundle with `--repo aesir-oss/pixi-sbom`
-([installation](installation.md#the-strict-form)).
+since 1.11.1, no longer resolves: switch it to `uses: millsks/pixi-sbom-action@v1`, with the same inputs. Releases
+1.13.2 to 1.15.1-rc.1 were signed as `aesir-oss/pixi-sbom`: verify them offline against their `.sigstore.json` bundle
+with `--repo aesir-oss/pixi-sbom` ([installation](installation.md#the-strict-form)).
+
+**The GitHub Action installs on Windows runners again.** GitHub's Windows images from 2026-12-14 no longer have
+`unzip` in Git Bash, so the action failed with `unzip: command not found` before writing anything. It now unpacks the
+release zip with PowerShell when `unzip` is missing.
 
 **A CA bundle from before the eMudhra distrust is called out.** On 2026-10-20 browsers and certifi stopped trusting
 emSign ECC Root CA - G3, whose intermediates had trivially weak keys
@@ -52,6 +56,12 @@ system's own verification, and the system update covers it. The `webpki-roots` c
 an archive. zstd-safe 8.2.0 no longer exposes uninitialised memory when a legacy frame fails part way
 (RUSTSEC-2026-0403); zstd 0.14.3, zstd-sys 2.1.2 and ctutils 0.4.6 fix the rest of the batch (RUSTSEC-2026-0391,
 RUSTSEC-2026-0398, RUSTSEC-2026-0410, RUSTSEC-2026-0385), none of which pixi-sbom's own use reaches.
+
+**Deeply nested JSON no longer crashes a run.** pixi-sbom parses SBOMs (`--from-sbom`), VEX documents (`--vex-in`),
+`package-lock.json` and the SBOMs embedded in packages with serde_json. serde_json 1.0.157 stops a crafted document from
+overflowing the stack while it is parsed (RUSTSEC-2026-0650) and fixes two lesser bugs (RUSTSEC-2026-0649,
+RUSTSEC-2026-0659). url 2.5.9 fixes a stack overflow in `Url::origin()` (RUSTSEC-2026-0592), which pixi-sbom never
+calls.
 
 **`--primary-purl pypi` names a conda package after its PyPI project.** Grype matches a Python package by name, not
 purl, so `nbconvert-core` with purl `pkg:pypi/nbconvert` never met nbconvert's advisories, and neither did
