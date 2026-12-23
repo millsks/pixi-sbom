@@ -2036,6 +2036,9 @@ has every commit.</p>
 <li><strong>Learned tab completion</strong> in bash, zsh, fish and PowerShell, for <code>pixi-sbom</code> and <code>pixi sbom</code>.</li>
 </ul>
 <h2 id="unreleased">Unreleased<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
+<p><strong>The GitHub Action installs on Windows runners again.</strong> GitHub's Windows images from 2026-12-14 no longer have
+<code>unzip</code> in Git Bash, so the action failed with <code>unzip: command not found</code> before writing anything. It now unpacks the
+release zip with PowerShell when <code>unzip</code> is missing.</p>
 <p><strong>A CA bundle from before the eMudhra distrust is called out.</strong> On 2026-10-20 browsers and certifi stopped trusting
 emSign ECC Root CA - G3, whose intermediates had trivially weak keys
 (<a href="https://bugzilla.mozilla.org/show_bug.cgi?id=2083449">Mozilla bug 2083449</a>). A bundle given by <code>--ca-bundle</code>,
