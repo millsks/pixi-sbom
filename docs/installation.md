@@ -9,7 +9,7 @@ runs it when you type `pixi <name>`. There is no plugin registration; installing
 | Method | Command |
 |---|---|
 | pixi global (recommended) | `pixi global install pixi-sbom` |
-| Prebuilt binary | Download `pixi-sbom-<version>-<platform>.tar.gz` (or `.zip` on Windows) from the [releases page](https://github.com/aesir-oss/pixi-sbom/releases), which has every version, check its provenance (below), and put `pixi-sbom` on your `PATH` |
+| Prebuilt binary | Download `pixi-sbom-<version>-<platform>.tar.gz` (or `.zip` on Windows) from the [releases page](https://github.com/millsks/pixi-sbom/releases), which has every version, check its provenance (below), and put `pixi-sbom` on your `PATH` |
 | PyPI | `uvx pixi-sbom` runs it without installing; `uv tool install pixi-sbom` or `pip install pixi-sbom` installs it. The wheels hold the same binary as the release archives (no Python code), for Linux (glibc and musl) x86_64/aarch64, macOS x86_64/arm64 and Windows x86_64, from 1.7.0 on |
 | From source | `pixi run build` in a clone, then copy `target/release/pixi-sbom` to `~/.pixi/bin/` |
 
@@ -33,11 +33,11 @@ built by this repository's release workflow, from a named commit, in a named wor
 **0.11.0 onward**; earlier archives have a checksum and nothing else.
 
 ```sh
-gh attestation verify pixi-sbom-<version>-linux-64.tar.gz --repo aesir-oss/pixi-sbom
+gh attestation verify pixi-sbom-<version>-linux-64.tar.gz --repo millsks/pixi-sbom
 ```
 
 The PyPI wheels are attested the same way, from 1.7.0 on: `gh attestation verify pixi_sbom-<version>-py3-none-<platform>.whl
---repo aesir-oss/pixi-sbom` checks a downloaded wheel (`pip download pixi-sbom --no-deps` fetches one), and PyPI shows
+--repo millsks/pixi-sbom` checks a downloaded wheel (`pip download pixi-sbom --no-deps` fetches one), and PyPI shows
 its own publish attestation beside each file.
 
 ```console
@@ -46,8 +46,8 @@ Loaded 1 attestation from GitHub API
 
 The following policy criteria will be enforced:
 - Predicate type must match:................ https://slsa.dev/provenance/v1
-- Source Repository Owner URI must match:... https://github.com/aesir-oss
-- Source Repository URI must match:......... https://github.com/aesir-oss/pixi-sbom
+- Source Repository Owner URI must match:... https://github.com/millsks
+- Source Repository URI must match:......... https://github.com/millsks/pixi-sbom
 
 ✓ Verification succeeded!
 ```
@@ -58,7 +58,7 @@ machine that cannot, pass the bundle that ships with the archive and the check r
 ```sh
 gh attestation verify pixi-sbom-<version>-linux-64.tar.gz \
   --bundle pixi-sbom-<version>-linux-64.tar.gz.sigstore.json \
-  --repo aesir-oss/pixi-sbom
+  --repo millsks/pixi-sbom
 ```
 
 ### The strict form
@@ -67,14 +67,15 @@ gh attestation verify pixi-sbom-<version>-linux-64.tar.gz \
 it came from the release workflow, run on the tag of the version you downloaded, on a GitHub-hosted runner:
 
 ```sh
-gh attestation verify pixi-sbom-<version>-linux-64.tar.gz --repo aesir-oss/pixi-sbom \
-  --signer-workflow aesir-oss/pixi-sbom/.github/workflows/release-artifacts.yml \
+gh attestation verify pixi-sbom-<version>-linux-64.tar.gz --repo millsks/pixi-sbom \
+  --signer-workflow millsks/pixi-sbom/.github/workflows/release-artifacts.yml \
   --source-ref refs/tags/v<version> \
   --deny-self-hosted-runners
 ```
 
-Older releases were built, and signed, in the repositories pixi-sbom lived in before: 1.12.0 to 1.13.1 in
-`aesir-oss/pixi-ext-contrib` (tagged `pixi-sbom-v<version>` there), up to 1.11.x in `millsks/pixi-sbom`. Their releases
+Older releases were built, and signed, under the names this repository and its predecessors had then: 1.13.2 to
+1.15.1-rc.1 as `aesir-oss/pixi-sbom`, 1.12.0 to 1.13.1 in `aesir-oss/pixi-ext-contrib` (tagged `pixi-sbom-v<version>`
+there), up to 1.11.x in `millsks/pixi-sbom`. GitHub's attestation API no longer finds the first two eras. Their releases
 here carry each archive's signed bundle (`<archive>.sigstore.json`, from 0.11.0 on), so verify against the bundle and
 name the repository that built it. This checks the signature offline and does not need that repository to exist:
 
@@ -86,6 +87,8 @@ gh attestation verify pixi-sbom-v1.12.0-linux-64.tar.gz \
   --source-ref refs/tags/pixi-sbom-v1.12.0
 ```
 
+For 1.13.2 to 1.15.1-rc.1, use `--repo aesir-oss/pixi-sbom`,
+`--signer-workflow aesir-oss/pixi-sbom/.github/workflows/release-artifacts.yml` and `--source-ref refs/tags/v<version>`.
 For 1.11.x and older, use `--repo millsks/pixi-sbom`,
 `--signer-workflow millsks/pixi-sbom/.github/workflows/release-artifacts.yml` and `--source-ref refs/tags/v<version>`.
 

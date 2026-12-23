@@ -25,6 +25,13 @@ Since 1.0, pixi-sbom has:
 
 ## Unreleased
 
+**pixi-sbom lives at [millsks/pixi-sbom](https://github.com/millsks/pixi-sbom) again,** with its documentation at
+[millsks.github.io/pixi-sbom](https://millsks.github.io/pixi-sbom/). GitHub redirects the old `aesir-oss/pixi-sbom`
+links, but not the old documentation site. Use `uses: millsks/pixi-sbom-action@v1` and
+`repo: https://github.com/millsks/pixi-sbom-pre-commit`. Releases 1.13.2 to 1.15.1-rc.1 were signed as
+`aesir-oss/pixi-sbom`: verify them offline against their `.sigstore.json` bundle with `--repo aesir-oss/pixi-sbom`
+([installation](installation.md#the-strict-form)).
+
 **A CA bundle from before the eMudhra distrust is called out.** On 2026-10-20 browsers and certifi stopped trusting
 emSign ECC Root CA - G3, whose intermediates had trivially weak keys
 ([Mozilla bug 2083449](https://bugzilla.mozilla.org/show_bug.cgi?id=2083449)). A bundle given by `--ca-bundle`,
