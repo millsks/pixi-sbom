@@ -312,7 +312,14 @@ runs:
         expected=$(cut -d' ' -f1 "$name.$EXT.sha256")
         if command -v sha256sum >/dev/null; then actual=$(sha256sum "$name.$EXT" | cut -d' ' -f1); else actual=$(shasum -a 256 "$name.$EXT" | cut -d' ' -f1); fi
         [ "$expected" = "$actual" ] || { echo "::error::checksum mismatch for $name.$EXT"; exit 1; }
-        if [ "$EXT" = zip ]; then unzip -q -o "$name.zip"; else tar xzf "$name.tar.gz"; fi
+        # Windows runner images stopped shipping unzip in Git Bash (20261214); PowerShell is always there.
+        if [ "$EXT" != zip ]; then
+          tar xzf "$name.tar.gz"
+        elif command -v unzip >/dev/null; then
+          unzip -q -o "$name.zip"
+        else
+          powershell -NoProfile -NonInteractive -Command "Expand-Archive -Force -LiteralPath '$name.zip' -DestinationPath ."
+        fi
         mkdir -p "$dir/bin"
         mv "$name"/pixi-sbom* "$dir/bin/"
         chmod +x "$dir/bin"/pixi-sbom* || true

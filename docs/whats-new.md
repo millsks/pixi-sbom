@@ -25,6 +25,10 @@ Since 1.0, pixi-sbom has:
 
 ## Unreleased
 
+**The GitHub Action installs on Windows runners again.** GitHub's Windows images from 2026-12-14 no longer have
+`unzip` in Git Bash, so the action failed with `unzip: command not found` before writing anything. It now unpacks the
+release zip with PowerShell when `unzip` is missing.
+
 **A CA bundle from before the eMudhra distrust is called out.** On 2026-10-20 browsers and certifi stopped trusting
 emSign ECC Root CA - G3, whose intermediates had trivially weak keys
 ([Mozilla bug 2083449](https://bugzilla.mozilla.org/show_bug.cgi?id=2083449)). A bundle given by `--ca-bundle`,
