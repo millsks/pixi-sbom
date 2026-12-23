@@ -11298,3 +11298,22 @@ fn a_closed_stdout_ends_the_output_quietly() {
     assert!(stderr.contains("Gate failed: quality"), "{stderr}");
     assert!(!stderr.contains("Broken pipe"), "{stderr}");
 }
+
+/// pixi rejects a `-` in a workspace version, so the release workflow writes the crate's version to
+/// `pixi.toml` in conda form (`1.2.3-rc.1` becomes `1.2.3rc1`); anything else stops every CI job at `pixi install`.
+#[test]
+fn pixi_toml_version_is_the_crates_in_conda_form() {
+    let manifest = std::fs::read_to_string(repo_root().join("pixi.toml")).expect("pixi.toml reads");
+    let version = manifest
+        .lines()
+        .find_map(|line| line.strip_prefix("version = \""))
+        .and_then(|rest| rest.strip_suffix('"'))
+        .expect("pixi.toml has a workspace version");
+    let crate_version = env!("CARGO_PKG_VERSION");
+    let expected = match crate_version.split_once('-') {
+        Some((release, pre)) => format!("{release}{}", pre.replacen('.', "", 1)),
+        None => crate_version.to_string(),
+    };
+    assert!(!version.contains('-'), "pixi.toml version {version} contains '-'");
+    assert_eq!(version, expected);
+}
